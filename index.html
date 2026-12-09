@@ -3,84 +3,247 @@
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MTC BUSINESS & SECURITY</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b2c">
+<title>MTC BUSINESS V2</title>
 <style>
-body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
-header{background:#087b65;padding:22px;border-radius:12px;text-align:center}
-.card{background:#1e293b;padding:18px;margin:14px 0;border-radius:12px}
-button{background:#08a88a;color:white;border:0;padding:13px;border-radius:8px;margin:5px}
-input{padding:12px;width:90%;margin:7px 0;border-radius:7px}
+*{box-sizing:border-box}
+body{margin:0;background:#071b2c;color:#fff;font-family:Arial}
+header{background:#087b65;padding:20px;text-align:center}
+header h1{margin:5px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px}
+button{background:#087b65;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}
+nav button{background:#19364b}
+main{padding:12px}
+section{display:none}
+section.active{display:block}
+.card{background:#142c40;padding:15px;border-radius:12px;margin:10px 0}
+input,select{width:100%;padding:12px;margin:6px 0;border:0;border-radius:7px}
 h2{color:#35d6b0}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #385065;text-align:left}
+small{color:#b7c8d6}
+.danger{background:#b53d3d}
 </style>
 </head>
 <body>
 <header>
 <h1>MTC BUSINESS</h1>
 <p>PHONE ACCESSORIES & SECURITY</p>
+<small>BUKOBA • TANZANIA</small>
 </header>
 
-<div class="card" id="login">
+<div id="login" class="card">
 <h2>Ingia kwenye mfumo</h2>
-<input id="pin" type="password" placeholder="Weka PIN">
+<input id="pin" type="password" placeholder="PIN">
 <button onclick="login()">INGIA</button>
-<p id="message"></p>
+<p id="msg"></p>
 </div>
 
-<div id="app" style="display:none">
+<div id="system" style="display:none">
+<nav>
+<button onclick="show('home')">Dashboard</button>
+<button onclick="show('stock')">Stock</button>
+<button onclick="show('sales')">Mauzo</button>
+<button onclick="show('buy')">Manunuzi</button>
+<button onclick="show('expenses')">Matumizi</button>
+<button onclick="show('staff')">Wafanyakazi</button>
+<button onclick="show('security')">Ulinzi</button>
+<button onclick="show('reports')">Ripoti</button>
+<button onclick="logout()">Toka</button>
+</nav>
+
+<main>
+<section id="home" class="active">
 <h2>Dashboard</h2>
+<div class="card"><h3>Jumla ya mauzo</h3><h2 id="totalSales">0 TSh</h2></div>
+<div class="card"><h3>Bidhaa zilizopo</h3><h2 id="totalStock">0</h2></div>
+<div class="card"><h3>Matumizi</h3><h2 id="totalExpenses">0 TSh</h2></div>
+<div class="card"><h3>Bidhaa zinazoisha</h3><h2 id="lowStock">0</h2></div>
+</section>
+
+<section id="stock">
+<h2>Stock Management</h2>
 <div class="card">
-<h3>Karibu MTC PHONE ACCESSORIES</h3>
-<p>Usimamizi wa biashara yako</p>
+<input id="pname" placeholder="Jina la bidhaa">
+<select id="category">
+<option>Charger</option><option>Cable</option>
+<option>Earphones</option><option>Cover</option>
+<option>Screen Protector</option><option>Battery</option>
+<option>LCD / Screen</option><option>Other</option>
+</select>
+<input id="brand" placeholder="Brand / Model ya simu">
+<input id="cost" type="number" placeholder="Bei ya kununua">
+<input id="price" type="number" placeholder="Bei ya kuuza">
+<input id="qty" type="number" placeholder="Idadi">
+<button onclick="addProduct()">HIFADHI BIDHAA</button>
 </div>
 <div class="card">
-<h3>Rekodi Mauzo</h3>
-<input id="product" placeholder="Jina la bidhaa">
-<input id="price" type="number" placeholder="Bei ya bidhaa">
-<button onclick="sale()">HIFADHI MAUZO</button>
-<p id="sales"></p>
+<h3>Orodha ya Stock</h3>
+<div id="stockList"></div>
 </div>
+</section>
+
+<section id="sales">
+<h2>Rekodi Mauzo</h2>
 <div class="card">
-<h3>Ulinzi wa Duka</h3>
-<p>Rekodi ya matukio ya usalama</p>
-<input id="event" placeholder="Andika tukio">
-<button onclick="security()">HIFADHI TUKIO</button>
-<div id="events"></div>
+<select id="saleProduct"></select>
+<input id="saleQty" type="number" placeholder="Idadi ya kuuza">
+<button onclick="makeSale()">HIFADHI MAUZO</button>
 </div>
-<button onclick="logout()">TOKA</button>
+<div class="card"><h3>Historia ya mauzo</h3><div id="salesList"></div></div>
+</section>
+
+<section id="buy">
+<h2>Manunuzi / Stock In</h2>
+<div class="card">
+<select id="buyProduct"></select>
+<input id="buyQty" type="number" placeholder="Idadi iliyoingia">
+<button onclick="addPurchase()">HIFADHI MANUNUZI</button>
+</div>
+</section>
+
+<section id="expenses">
+<h2>Matumizi ya Duka</h2>
+<div class="card">
+<input id="expenseName" placeholder="Aina ya matumizi">
+<input id="expenseAmount" type="number" placeholder="Kiasi TSh">
+<button onclick="addExpense()">HIFADHI MATUMIZI</button>
+<div id="expenseList"></div>
+</div>
+</section>
+
+<section id="staff">
+<h2>Wafanyakazi</h2>
+<div class="card">
+<input id="staffName" placeholder="Jina la mfanyakazi">
+<input id="staffPhone" placeholder="Namba ya simu">
+<button onclick="addStaff()">ONGEZA MFANYAKAZI</button>
+<div id="staffList"></div>
+</div>
+</section>
+
+<section id="security">
+<h2>Security Records</h2>
+<div class="card">
+<input id="securityEvent" placeholder="Andika tukio la usalama">
+<button onclick="addEvent()">HIFADHI TUKIO</button>
+<div id="eventList"></div>
+</div>
+</section>
+
+<section id="reports">
+<h2>Ripoti za Biashara</h2>
+<div class="card" id="reportData"></div>
+<button onclick="backup()">PAKUA BACKUP</button>
+<input type="file" id="restoreFile" accept=".json">
+<button onclick="restore()">REJESHA BACKUP</button>
+</section>
+</main>
 </div>
 
 <script>
+const get=(k)=>JSON.parse(localStorage.getItem('mtc_'+k)||'[]');
+const put=(k,v)=>localStorage.setItem('mtc_'+k,JSON.stringify(v));
+let products=get('products'),sales=get('sales'),
+expenses=get('expenses'),staff=get('staff'),
+events=get('events');
+
+function money(n){return Number(n||0).toLocaleString('en-US')+' TSh'}
+
 function login(){
-if(document.getElementById('pin').value==='1234'){
+if(pin.value==='1234'){
+loginBox();
+}else msg.innerText='PIN si sahihi';
+}
+function loginBox(){
 document.getElementById('login').style.display='none';
-document.getElementById('app').style.display='block';
-}else{
-document.getElementById('message').innerText='PIN si sahihi';
-}
-}
-function sale(){
-let p=document.getElementById('product').value;
-let v=document.getElementById('price').value;
-if(!p||!v)return alert('Jaza taarifa zote');
-let old=JSON.parse(localStorage.getItem('mtcsales')||'[]');
-old.push({product:p,price:v,date:new Date().toLocaleString()});
-localStorage.setItem('mtcsales',JSON.stringify(old));
-document.getElementById('sales').innerText='Mauzo yamehifadhiwa. Jumla ya rekodi: '+old.length;
-}
-function security(){
-let e=document.getElementById('event').value;
-if(!e)return;
-let old=JSON.parse(localStorage.getItem('mtcevents')||'[]');
-old.push(e);
-localStorage.setItem('mtcevents',JSON.stringify(old));
-document.getElementById('events').innerText='Matukio yaliyorekodiwa: '+old.length;
-document.getElementById('event').value='';
+document.getElementById('system').style.display='block';
+render();
 }
 function logout(){
-document.getElementById('app').style.display='none';
+document.getElementById('system').style.display='none';
 document.getElementById('login').style.display='block';
+pin.value='';
 }
+function show(id){
+document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+render();
+}
+function save(){
+put('products',products);put('sales',sales);
+put('expenses',expenses);put('staff',staff);
+put('events',events);
+}
+function addProduct(){
+let p={id:Date.now(),name:pname.value,category:category.value,
+brand:brand.value,cost:+cost.value,price:+price.value,qty:+qty.value};
+if(!p.name||p.cost<=0||p.price<=0||p.qty<=0)return alert('Jaza taarifa sahihi');
+products.push(p);save();pname.value='';brand.value='';
+cost.value='';price.value='';qty.value='';render();
+}
+function makeSale(){
+let p=products.find(x=>x.id==saleProduct.value),q=+saleQty.value;
+if(!p||q<=0||q>p.qty)return alert('Stock haitoshi');
+p.qty-=q;
+sales.push({name:p.name,qty:q,total:q*p.price,
+profit:q*(p.price-p.cost),date:new Date().toLocaleString()});
+save();saleQty.value='';render();alert('Mauzo yamehifadhiwa');
+}
+function addPurchase(){
+let p=products.find(x=>x.id==buyProduct.value),q=+buyQty.value;
+if(!p||q<=0)return alert('Chagua bidhaa na idadi sahihi');
+p.qty+=q;save();buyQty.value='';render();
+}
+function addExpense(){
+let n=expenseName.value,a=+expenseAmount.value;
+if(!n||a<=0)return alert('Jaza taarifa');
+expenses.push({name:n,amount:a,date:new Date().toLocaleString()});
+save();expenseName.value='';expenseAmount.value='';render();
+}
+function addStaff(){
+if(!staffName.value)return;
+staff.push({name:staffName.value,phone:staffPhone.value});
+save();staffName.value='';staffPhone.value='';render();
+}
+function addEvent(){
+if(!securityEvent.value)return;
+events.push({event:securityEvent.value,date:new Date().toLocaleString()});
+save();securityEvent.value='';render();
+}
+function render(){
+totalSales.innerText=money(sales.reduce((a,x)=>a+x.total,0));
+totalStock.innerText=products.reduce((a,x)=>a+x.qty,0);
+totalExpenses.innerText=money(expenses.reduce((a,x)=>a+x.amount,0));
+lowStock.innerText=products.filter(x=>x.qty<=5).length;
+stockList.innerHTML='<table><tr><th>Bidhaa</th><th>Idadi</th><th>Bei</th></tr>'+
+products.map(p=>`<tr><td>${p.name}<br><small>${p.brand}</small></td><td>${p.qty}</td><td>${money(p.price)}</td></tr>`).join('')+'</table>';
+saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${p.name} (${p.qty})</option>`).join('');
+buyProduct.innerHTML=saleProduct.innerHTML;
+salesList.innerHTML=sales.slice().reverse().map(s=>`<p>${s.name} × ${s.qty}: ${money(s.total)}</p>`).join('');
+expenseList.innerHTML=expenses.slice().reverse().map(e=>`<p>${e.name}: ${money(e.amount)}</p>`).join('');
+staffList.innerHTML=staff.map(s=>`<p>${s.name} - ${s.phone}</p>`).join('');
+eventList.innerHTML=events.slice().reverse().map(e=>`<p>${e.date}: ${e.event}</p>`).join('');
+reportData.innerHTML='<p>Jumla mauzo: '+money(sales.reduce((a,x)=>a+x.total,0))+'</p><p>Faida ghafi: '+money(sales.reduce((a,x)=>a+x.profit,0))+'</p><p>Matumizi: '+money(expenses.reduce((a,x)=>a+x.amount,0))+'</p>';
+}
+function backup(){
+let data={products,sales,expenses,staff,events};
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+a.download='MTC-BACKUP.json';a.click();
+}
+function restore(){
+let f=restoreFile.files[0];if(!f)return alert('Chagua backup');
+let r=new FileReader();r.onload=()=>{
+try{let d=JSON.parse(r.result);
+products=d.products||[];sales=d.sales||[];
+expenses=d.expenses||[];staff=d.staff||[];events=d.events||[];
+save();render();alert('Backup imerejeshwa');
+}catch(e){alert('Faili si sahihi');}};
+r.readAsText(f);
+}
+render();
 </script>
 </body>
 </html>
