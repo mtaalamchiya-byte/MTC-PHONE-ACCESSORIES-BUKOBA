@@ -1,1 +1,86 @@
-1234
+
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MTC BUSINESS & SECURITY</title>
+<style>
+body{font-family:Arial;background:#101827;color:white;margin:0;padding:20px}
+header{background:#087b65;padding:22px;border-radius:12px;text-align:center}
+.card{background:#1e293b;padding:18px;margin:14px 0;border-radius:12px}
+button{background:#08a88a;color:white;border:0;padding:13px;border-radius:8px;margin:5px}
+input{padding:12px;width:90%;margin:7px 0;border-radius:7px}
+h2{color:#35d6b0}
+</style>
+</head>
+<body>
+<header>
+<h1>MTC BUSINESS</h1>
+<p>PHONE ACCESSORIES & SECURITY</p>
+</header>
+
+<div class="card" id="login">
+<h2>Ingia kwenye mfumo</h2>
+<input id="pin" type="password" placeholder="Weka PIN">
+<button onclick="login()">INGIA</button>
+<p id="message"></p>
+</div>
+
+<div id="app" style="display:none">
+<h2>Dashboard</h2>
+<div class="card">
+<h3>Karibu MTC PHONE ACCESSORIES</h3>
+<p>Usimamizi wa biashara yako</p>
+</div>
+<div class="card">
+<h3>Rekodi Mauzo</h3>
+<input id="product" placeholder="Jina la bidhaa">
+<input id="price" type="number" placeholder="Bei ya bidhaa">
+<button onclick="sale()">HIFADHI MAUZO</button>
+<p id="sales"></p>
+</div>
+<div class="card">
+<h3>Ulinzi wa Duka</h3>
+<p>Rekodi ya matukio ya usalama</p>
+<input id="event" placeholder="Andika tukio">
+<button onclick="security()">HIFADHI TUKIO</button>
+<div id="events"></div>
+</div>
+<button onclick="logout()">TOKA</button>
+</div>
+
+<script>
+function login(){
+if(document.getElementById('pin').value==='1234'){
+document.getElementById('login').style.display='none';
+document.getElementById('app').style.display='block';
+}else{
+document.getElementById('message').innerText='PIN si sahihi';
+}
+}
+function sale(){
+let p=document.getElementById('product').value;
+let v=document.getElementById('price').value;
+if(!p||!v)return alert('Jaza taarifa zote');
+let old=JSON.parse(localStorage.getItem('mtcsales')||'[]');
+old.push({product:p,price:v,date:new Date().toLocaleString()});
+localStorage.setItem('mtcsales',JSON.stringify(old));
+document.getElementById('sales').innerText='Mauzo yamehifadhiwa. Jumla ya rekodi: '+old.length;
+}
+function security(){
+let e=document.getElementById('event').value;
+if(!e)return;
+let old=JSON.parse(localStorage.getItem('mtcevents')||'[]');
+old.push(e);
+localStorage.setItem('mtcevents',JSON.stringify(old));
+document.getElementById('events').innerText='Matukio yaliyorekodiwa: '+old.length;
+document.getElementById('event').value='';
+}
+function logout(){
+document.getElementById('app').style.display='none';
+document.getElementById('login').style.display='block';
+}
+</script>
+</body>
+</html>
