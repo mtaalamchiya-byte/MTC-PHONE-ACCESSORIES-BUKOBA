@@ -5,14 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071b2c">
-<title>MTC BUSINESS V2</title>
+<title>MTC BUSINESS V3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071b2c;color:#fff;font-family:Arial}
-header{background:#087b65;padding:20px;text-align:center}
-header h1{margin:5px}
+body{margin:0;background:#071b2c;color:white;font-family:Arial}
+header{background:#087b65;text-align:center;padding:18px}
 nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px}
-button{background:#087b65;color:white;border:0;border-radius:8px;padding:12px;cursor:pointer}
+button{background:#087b65;color:white;border:0;border-radius:7px;padding:12px;margin:3px}
 nav button{background:#19364b}
 main{padding:12px}
 section{display:none}
@@ -21,20 +20,20 @@ section.active{display:block}
 input,select{width:100%;padding:12px;margin:6px 0;border:0;border-radius:7px}
 h2{color:#35d6b0}
 table{width:100%;font-size:13px;border-collapse:collapse}
-td,th{padding:8px;border-bottom:1px solid #385065;text-align:left}
-small{color:#b7c8d6}
+td,th{padding:8px;border-bottom:1px solid #456}
+#receipt{background:white;color:#111;padding:18px;font-family:monospace}
 .danger{background:#b53d3d}
 </style>
 </head>
 <body>
 <header>
 <h1>MTC BUSINESS</h1>
-<p>PHONE ACCESSORIES & SECURITY</p>
-<small>BUKOBA • TANZANIA</small>
+<p>PHONE ACCESSORIES BUKOBA</p>
+<small>SALES • STOCK • SECURITY</small>
 </header>
 
 <div id="login" class="card">
-<h2>Ingia kwenye mfumo</h2>
+<h2>Ingia kwenye MTC</h2>
 <input id="pin" type="password" placeholder="PIN">
 <button onclick="login()">INGIA</button>
 <p id="msg"></p>
@@ -45,9 +44,9 @@ small{color:#b7c8d6}
 <button onclick="show('home')">Dashboard</button>
 <button onclick="show('stock')">Stock</button>
 <button onclick="show('sales')">Mauzo</button>
-<button onclick="show('buy')">Manunuzi</button>
+<button onclick="show('history')">Historia</button>
 <button onclick="show('expenses')">Matumizi</button>
-<button onclick="show('staff')">Wafanyakazi</button>
+<button onclick="show('staff')">Staff</button>
 <button onclick="show('security')">Ulinzi</button>
 <button onclick="show('reports')">Ripoti</button>
 <button onclick="logout()">Toka</button>
@@ -56,59 +55,57 @@ small{color:#b7c8d6}
 <main>
 <section id="home" class="active">
 <h2>Dashboard</h2>
-<div class="card"><h3>Jumla ya mauzo</h3><h2 id="totalSales">0 TSh</h2></div>
-<div class="card"><h3>Bidhaa zilizopo</h3><h2 id="totalStock">0</h2></div>
-<div class="card"><h3>Matumizi</h3><h2 id="totalExpenses">0 TSh</h2></div>
-<div class="card"><h3>Bidhaa zinazoisha</h3><h2 id="lowStock">0</h2></div>
+<div class="card">Jumla ya mauzo<h2 id="totalSales">0 TSh</h2></div>
+<div class="card">Bidhaa zilizopo<h2 id="totalStock">0</h2></div>
+<div class="card">Matumizi<h2 id="totalExpenses">0 TSh</h2></div>
+<div class="card">Stock inayopungua<h2 id="lowStock">0</h2></div>
 </section>
 
 <section id="stock">
-<h2>Stock Management</h2>
+<h2>Usimamizi wa Stock</h2>
 <div class="card">
 <input id="pname" placeholder="Jina la bidhaa">
 <select id="category">
 <option>Charger</option><option>Cable</option>
-<option>Earphones</option><option>Cover</option>
-<option>Screen Protector</option><option>Battery</option>
+<option>Cover</option><option>Earphones</option>
+<option>Battery</option><option>Screen Protector</option>
 <option>LCD / Screen</option><option>Other</option>
 </select>
-<input id="brand" placeholder="Brand / Model ya simu">
+<input id="brand" placeholder="Brand / Model">
 <input id="cost" type="number" placeholder="Bei ya kununua">
 <input id="price" type="number" placeholder="Bei ya kuuza">
 <input id="qty" type="number" placeholder="Idadi">
 <button onclick="addProduct()">HIFADHI BIDHAA</button>
 </div>
-<div class="card">
-<h3>Orodha ya Stock</h3>
-<div id="stockList"></div>
-</div>
+<div class="card"><div id="stockList"></div></div>
 </section>
 
 <section id="sales">
-<h2>Rekodi Mauzo</h2>
+<h2>Uza Bidhaa</h2>
 <div class="card">
 <select id="saleProduct"></select>
-<input id="saleQty" type="number" placeholder="Idadi ya kuuza">
-<button onclick="makeSale()">HIFADHI MAUZO</button>
+<input id="saleQty" type="number" placeholder="Idadi">
+<input id="paid" type="number" placeholder="Kiasi alicholipa mteja">
+<button onclick="makeSale()">UZA NA TENGENEZA RISITI</button>
 </div>
-<div class="card"><h3>Historia ya mauzo</h3><div id="salesList"></div></div>
+<div class="card">
+<h3>Risiti ya mwisho</h3>
+<div id="receipt">MTC PHONE ACCESSORIES BUKOBA</div>
+<button onclick="printReceipt()">CHAPISHA RISITI</button>
+</div>
 </section>
 
-<section id="buy">
-<h2>Manunuzi / Stock In</h2>
-<div class="card">
-<select id="buyProduct"></select>
-<input id="buyQty" type="number" placeholder="Idadi iliyoingia">
-<button onclick="addPurchase()">HIFADHI MANUNUZI</button>
-</div>
+<section id="history">
+<h2>Historia ya Mauzo</h2>
+<div class="card" id="salesList"></div>
 </section>
 
 <section id="expenses">
-<h2>Matumizi ya Duka</h2>
+<h2>Matumizi</h2>
 <div class="card">
 <input id="expenseName" placeholder="Aina ya matumizi">
 <input id="expenseAmount" type="number" placeholder="Kiasi TSh">
-<button onclick="addExpense()">HIFADHI MATUMIZI</button>
+<button onclick="addExpense()">HIFADHI</button>
 <div id="expenseList"></div>
 </div>
 </section>
@@ -116,24 +113,24 @@ small{color:#b7c8d6}
 <section id="staff">
 <h2>Wafanyakazi</h2>
 <div class="card">
-<input id="staffName" placeholder="Jina la mfanyakazi">
+<input id="staffName" placeholder="Jina">
 <input id="staffPhone" placeholder="Namba ya simu">
-<button onclick="addStaff()">ONGEZA MFANYAKAZI</button>
+<button onclick="addStaff()">ONGEZA</button>
 <div id="staffList"></div>
 </div>
 </section>
 
 <section id="security">
-<h2>Security Records</h2>
+<h2>Ulinzi wa Duka</h2>
 <div class="card">
-<input id="securityEvent" placeholder="Andika tukio la usalama">
+<input id="securityEvent" placeholder="Andika tukio">
 <button onclick="addEvent()">HIFADHI TUKIO</button>
 <div id="eventList"></div>
 </div>
 </section>
 
 <section id="reports">
-<h2>Ripoti za Biashara</h2>
+<h2>Ripoti</h2>
 <div class="card" id="reportData"></div>
 <button onclick="backup()">PAKUA BACKUP</button>
 <input type="file" id="restoreFile" accept=".json">
@@ -143,26 +140,28 @@ small{color:#b7c8d6}
 </div>
 
 <script>
-const get=(k)=>JSON.parse(localStorage.getItem('mtc_'+k)||'[]');
+const get=k=>JSON.parse(localStorage.getItem('mtc_'+k)||'[]');
 const put=(k,v)=>localStorage.setItem('mtc_'+k,JSON.stringify(v));
-let products=get('products'),sales=get('sales'),
-expenses=get('expenses'),staff=get('staff'),
-events=get('events');
+let products=get('products');
+let sales=get('sales');
+let expenses=get('expenses');
+let staff=get('staff');
+let events=get('events');
+let lastReceipt=null;
+let receiptNumber=Number(localStorage.getItem('mtc_receipt_number')||0);
 
-function money(n){return Number(n||0).toLocaleString('en-US')+' TSh'}
-
+function money(n){
+return Number(n||0).toLocaleString('en-US')+' TSh';
+}
 function login(){
 if(pin.value==='1234'){
-loginBox();
-}else msg.innerText='PIN si sahihi';
-}
-function loginBox(){
 document.getElementById('login').style.display='none';
 document.getElementById('system').style.display='block';
 render();
+}else msg.innerText='PIN si sahihi';
 }
 function logout(){
-document.getElementById('system').style.display='none';
+system.style.display='none';
 document.getElementById('login').style.display='block';
 pin.value='';
 }
@@ -172,45 +171,96 @@ document.getElementById(id).classList.add('active');
 render();
 }
 function save(){
-put('products',products);put('sales',sales);
-put('expenses',expenses);put('staff',staff);
+put('products',products);
+put('sales',sales);
+put('expenses',expenses);
+put('staff',staff);
 put('events',events);
 }
 function addProduct(){
-let p={id:Date.now(),name:pname.value,category:category.value,
-brand:brand.value,cost:+cost.value,price:+price.value,qty:+qty.value};
-if(!p.name||p.cost<=0||p.price<=0||p.qty<=0)return alert('Jaza taarifa sahihi');
-products.push(p);save();pname.value='';brand.value='';
-cost.value='';price.value='';qty.value='';render();
+let p={
+id:Date.now(),name:pname.value,
+category:category.value,brand:brand.value,
+cost:+cost.value,price:+price.value,qty:+qty.value
+};
+if(!p.name||p.cost<=0||p.price<=0||p.qty<=0)
+return alert('Jaza taarifa sahihi');
+products.push(p);save();render();
+pname.value='';brand.value='';
+cost.value='';price.value='';qty.value='';
 }
 function makeSale(){
-let p=products.find(x=>x.id==saleProduct.value),q=+saleQty.value;
-if(!p||q<=0||q>p.qty)return alert('Stock haitoshi');
+let p=products.find(x=>x.id==saleProduct.value);
+let q=+saleQty.value;
+let amount=+paid.value;
+if(!p||q<=0||q>p.qty)
+return alert('Bidhaa au stock si sahihi');
+let total=q*p.price;
+if(amount<total)return alert('Malipo hayatoshi');
 p.qty-=q;
-sales.push({name:p.name,qty:q,total:q*p.price,
-profit:q*(p.price-p.cost),date:new Date().toLocaleString()});
-save();saleQty.value='';render();alert('Mauzo yamehifadhiwa');
+receiptNumber++;
+localStorage.setItem('mtc_receipt_number',receiptNumber);
+lastReceipt={
+number:receiptNumber,
+name:p.name,brand:p.brand,qty:q,
+price:p.price,total:total,paid:amount,
+change:amount-total,
+date:new Date().toLocaleString()
+};
+sales.push({
+name:p.name,qty:q,total:total,
+profit:q*(p.price-p.cost),
+date:lastReceipt.date,
+receipt:receiptNumber,
+paid:amount
+});
+save();
+render();
+show('sales');
+document.getElementById('receipt').innerHTML=receiptHTML(lastReceipt);
+saleQty.value='';paid.value='';
+alert('Mauzo yamehifadhiwa!');
 }
-function addPurchase(){
-let p=products.find(x=>x.id==buyProduct.value),q=+buyQty.value;
-if(!p||q<=0)return alert('Chagua bidhaa na idadi sahihi');
-p.qty+=q;save();buyQty.value='';render();
+function receiptHTML(r){
+return `
+<h3 style="text-align:center">MTC PHONE ACCESSORIES</h3>
+<p style="text-align:center">BUKOBA - TANZANIA</p>
+<hr>
+Risiti: MTC-${String(r.number).padStart(5,'0')}<br>
+Tarehe: ${r.date}<hr>
+Bidhaa: ${r.name}<br>
+Model: ${r.brand||'-'}<br>
+Idadi: ${r.qty}<br>
+Bei: ${money(r.price)}<hr>
+<strong>JUMLA: ${money(r.total)}</strong><br>
+Amelipa: ${money(r.paid)}<br>
+Chenji: ${money(r.change)}
+<hr>
+<p style="text-align:center">ASANTE KWA KUNUNUA MTC!</p>
+`;
+}
+function printReceipt(){
+if(!lastReceipt)return alert('Hakuna risiti ya kuchapisha');
+let w=window.open('','_blank');
+if(!w)return alert('Ruhusu pop-ups kwenye browser');
+w.document.write('<html><head><title>MTC Receipt</title><style>body{font-family:monospace;padding:15px}</style></head><body>'+receiptHTML(lastReceipt)+'<script>window.onload=function(){window.print()}<\/script></body></html>');
+w.document.close();
 }
 function addExpense(){
 let n=expenseName.value,a=+expenseAmount.value;
 if(!n||a<=0)return alert('Jaza taarifa');
 expenses.push({name:n,amount:a,date:new Date().toLocaleString()});
-save();expenseName.value='';expenseAmount.value='';render();
+save();render();expenseName.value='';expenseAmount.value='';
 }
 function addStaff(){
 if(!staffName.value)return;
 staff.push({name:staffName.value,phone:staffPhone.value});
-save();staffName.value='';staffPhone.value='';render();
+save();render();staffName.value='';staffPhone.value='';
 }
 function addEvent(){
 if(!securityEvent.value)return;
 events.push({event:securityEvent.value,date:new Date().toLocaleString()});
-save();securityEvent.value='';render();
+save();render();securityEvent.value='';
 }
 function render(){
 totalSales.innerText=money(sales.reduce((a,x)=>a+x.total,0));
@@ -218,29 +268,38 @@ totalStock.innerText=products.reduce((a,x)=>a+x.qty,0);
 totalExpenses.innerText=money(expenses.reduce((a,x)=>a+x.amount,0));
 lowStock.innerText=products.filter(x=>x.qty<=5).length;
 stockList.innerHTML='<table><tr><th>Bidhaa</th><th>Idadi</th><th>Bei</th></tr>'+
-products.map(p=>`<tr><td>${p.name}<br><small>${p.brand}</small></td><td>${p.qty}</td><td>${money(p.price)}</td></tr>`).join('')+'</table>';
+products.map(p=>`<tr><td>${p.name}<br>${p.brand||''}</td><td>${p.qty}</td><td>${money(p.price)}</td></tr>`).join('')+'</table>';
 saleProduct.innerHTML=products.map(p=>`<option value="${p.id}">${p.name} (${p.qty})</option>`).join('');
-buyProduct.innerHTML=saleProduct.innerHTML;
-salesList.innerHTML=sales.slice().reverse().map(s=>`<p>${s.name} × ${s.qty}: ${money(s.total)}</p>`).join('');
+salesList.innerHTML=sales.slice().reverse().map(s=>`<p>MTC-${s.receipt||'-'} | ${s.name} × ${s.qty} | ${money(s.total)} | ${s.date}</p>`).join('');
 expenseList.innerHTML=expenses.slice().reverse().map(e=>`<p>${e.name}: ${money(e.amount)}</p>`).join('');
 staffList.innerHTML=staff.map(s=>`<p>${s.name} - ${s.phone}</p>`).join('');
 eventList.innerHTML=events.slice().reverse().map(e=>`<p>${e.date}: ${e.event}</p>`).join('');
-reportData.innerHTML='<p>Jumla mauzo: '+money(sales.reduce((a,x)=>a+x.total,0))+'</p><p>Faida ghafi: '+money(sales.reduce((a,x)=>a+x.profit,0))+'</p><p>Matumizi: '+money(expenses.reduce((a,x)=>a+x.amount,0))+'</p>';
+reportData.innerHTML=
+'<p>Mauzo: '+money(sales.reduce((a,x)=>a+x.total,0))+'</p>'+
+'<p>Faida ghafi: '+money(sales.reduce((a,x)=>a+x.profit,0))+'</p>'+
+'<p>Matumizi: '+money(expenses.reduce((a,x)=>a+x.amount,0))+'</p>'+
+'<p>Faida baada ya matumizi: '+money(sales.reduce((a,x)=>a+x.profit,0)-expenses.reduce((a,x)=>a+x.amount,0))+'</p>';
 }
 function backup(){
-let data={products,sales,expenses,staff,events};
+let data={products,sales,expenses,staff,events,receiptNumber};
 let a=document.createElement('a');
 a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
 a.download='MTC-BACKUP.json';a.click();
 }
 function restore(){
-let f=restoreFile.files[0];if(!f)return alert('Chagua backup');
-let r=new FileReader();r.onload=()=>{
-try{let d=JSON.parse(r.result);
+let f=restoreFile.files[0];
+if(!f)return alert('Chagua backup');
+let r=new FileReader();
+r.onload=()=>{
+try{
+let d=JSON.parse(r.result);
 products=d.products||[];sales=d.sales||[];
-expenses=d.expenses||[];staff=d.staff||[];events=d.events||[];
+expenses=d.expenses||[];staff=d.staff||[];
+events=d.events||[];receiptNumber=d.receiptNumber||0;
+localStorage.setItem('mtc_receipt_number',receiptNumber);
 save();render();alert('Backup imerejeshwa');
-}catch(e){alert('Faili si sahihi');}};
+}catch(e){alert('Backup si sahihi');}
+};
 r.readAsText(f);
 }
 render();
