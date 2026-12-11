@@ -159,12 +159,11 @@ Akaunti: <span id="account"></span>
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 
-import {
-getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,onAuthStateChanged
+
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-import {
-getFirestore,collection,doc,getDocs,addDoc,
+import {getFirestore,collection,doc,getDocs,addDoc,setDoc,
 runTransaction,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
@@ -182,6 +181,10 @@ const OWNER_UID="p172NfdMIoarpTCU53nYyk6HkLq1";
 const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getFirestore(app);
+
+// Akaunti za wafanyakazi
+const staffApp=initializeApp(firebaseConfig,"MTCStaffCreator");
+const staffAuth=getAuth(staffApp);
 
 const $=id=>document.getElementById(id);
 
@@ -457,8 +460,36 @@ alert("Matumizi yamehifadhiwa.");
 alert("Imeshindwa: "+e.message);
 }
 }
-
 async function addStaff(){
+if(role!=="OWNER")return alert("Ruhusa ya OWNER pekee.");
+
+const name=$("staffName").value.trim();
+const phone=$("staffPhone").value.trim();
+const email=$("staffEmail").value.trim().toLowerCase();
+const password=$("staffPassword").value;
+
+if(!name||!email||password.length<6)
+return alert("Jaza jina, Gmail na password yenye angalau herufi 6.");
+
+try{
+const credential=await createUserWithEmailAndPassword(staffAuth,email,password);
+const staffUser=credential.user;
+
+await setDoc(doc(db,"staff",staffUser.uid),{
+uid:staffUser.uid,name,phone,email,role:"STAFF",date:dateNow()
+});
+
+await signOut(staffAuth);
+$("staffName").value="";
+$("staffPhone").value="";
+$("staffEmail").value="";
+$("staffPassword").value="";
+await loadData();
+alert("Akaunti ya mfanyakazi imetengenezwa. Anaweza kuingia kwa Gmail na password yake.");
+}catch(e){
+alert("Imeshindikana kutengeneza akaunti: "+e.message);
+}
+}
 if(role!=="OWNER")return alert("Ruhusa ya OWNER pekee.");
 
 const name=$("staffName").value.trim();
