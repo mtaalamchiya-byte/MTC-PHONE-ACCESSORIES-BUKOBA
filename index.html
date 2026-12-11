@@ -76,6 +76,7 @@ footer{text-align:center;padding:20px;color:#8da5b7;font-size:12px}
     <button data-page="products">Bidhaa / Stock</button>
     <button data-page="sales">Mauzo</button>
     <button data-page="expenses">Matumizi</button>
+    <button data-page="debts">Madeni</button>
     <button data-page="staff" id="staffTab">Wafanyakazi</button>
     <button data-page="security">Usalama</button>
     <button data-page="reports">Ripoti</button>
@@ -159,6 +160,32 @@ footer{text-align:center;padding:20px;color:#8da5b7;font-size:12px}
     </div>
   </section>
 
+<section id="debts" class="page">
+  <h3>Madeni ya Wateja</h3>
+
+  <div class="card">
+    <h3>Sajili deni jipya</h3>
+
+    <label>Jina la mteja</label>
+    <input id="debtName" placeholder="Jina la mteja">
+
+    <label>Namba ya simu</label>
+    <input id="debtPhone" placeholder="Namba ya simu">
+
+    <label>Kiasi cha deni (TZS)</label>
+    <input id="debtAmount" type="number" min="1" placeholder="Kiasi cha deni">
+
+    <label>Malipo ya awali (TZS)</label>
+    <input id="debtPaid" type="number" min="0" value="0">
+
+    <button id="debtBtn">Hifadhi deni</button>
+  </div>
+
+  <div class="card">
+    <h3>Wateja wenye madeni</h3>
+    <div id="debtList">Inapakia...</div>
+  </div>
+</section>
   <section id="staff" class="page">
     <h3>Usimamizi wa wafanyakazi</h3>
     <div id="staffOwnerArea" class="card">
@@ -239,7 +266,8 @@ const refs = {
   sales: collection(db, "sales"),
   expenses: collection(db, "expenses"),
   staff: collection(db, "staff"),
-  events: collection(db, "events")
+  events: collection(db, "events"),
+  debts: collection(db, "debts")
 };
 
 let user = null;
@@ -249,6 +277,7 @@ let sales = [];
 let expenses = [];
 let staff = [];
 let events = [];
+let debts = [];
 let lastReceipt = null;
 let busy = false;
 
@@ -341,17 +370,19 @@ async function startApp(currentUser){
 
 async function loadData(){
   try{
-    const [p, s, e, v] = await Promise.all([
-      getDocs(refs.products),
-      getDocs(refs.sales),
-      getDocs(refs.expenses),
-      getDocs(refs.events)
-    ]);
+    const [p, s, e, v, d] = await Promise.all([
+  getDocs(refs.products),
+  getDocs(refs.sales),
+  getDocs(refs.expenses),
+  getDocs(refs.events),
+  getDocs(refs.debts)
+]);
 
     products = p.docs.map(d => ({id:d.id, ...d.data()}));
     sales = s.docs.map(d => ({id:d.id, ...d.data()}));
     expenses = e.docs.map(d => ({id:d.id, ...d.data()}));
     events = v.docs.map(d => ({id:d.id, ...d.data()}));
+    debts = d.docs.map(x => ({id:x.id, ...x.data()}));
 
     if(role === "OWNER"){
       const st = await getDocs(refs.staff);
@@ -559,6 +590,43 @@ async function addExpense(){
     alert("Imeshindikana kuhifadhi matumizi: " + e.message);
   }
 }
+  
+async function addDebt(){
+  const name = $("debtName").value.trim();
+  const phone = $("debtPhone").value.trim();
+  const amount = Number($("debtAmount").value);
+  const paid = Number($("debtPaid").value || 0);
+
+  if(!name || $("debtAmount").value === "" ||
+     amount <= 0 || paid < 0 || paid > amount){
+    return alert("Jaza jina na kiasi sahihi cha deni.");
+  }
+
+  try{
+    await addDoc(refs.debts, {
+      name,
+      phone,
+      amount,
+      paid,
+      balance: amount - paid,
+      status: amount - paid === 0 ? "LIMELIPWA" : "HALIJALIPWA",
+      date: dateNow(),
+      staff: user.email,
+      createdAt: serverTimestamp()
+    });
+
+    $("debtName").value = "";
+    $("debtPhone").value = "";
+    $("debtAmount").value = "";
+    $("debtPaid").value = "0";
+
+    await loadData();
+    alert("Deni limehifadhiwa.");
+  }catch(e){
+    alert("Imeshindikana kuhifadhi deni: " + e.message);
+  }
+}
+
 
 async function addStaff(){
   if(role !== "OWNER") return alert("OWNER pekee ndiye anayeruhusiwa.");
@@ -595,6 +663,46 @@ async function addStaff(){
   }
 }
 
+async function payDebt(id){
+  const debt = debts.find(d => d.id === id);
+  if(!debt) return alert("Deni halijapatikana.");
+
+  if(Number(debt.balance) <= 0){
+    return alert("Deni hili tayari limelipwa.");
+  }
+
+  const amountText = prompt(
+    "Salio ni " + money(debt.balance) +
+    ". Weka kiasi alicholipa sasa:"
+  );
+
+  if(amountText === null) return;
+
+  const payment = Number(amountText);
+
+  if(!Number.isFinite(payment) ||
+     payment <= 0 ||
+     payment > Number(debt.balance)){
+    return alert("Kiasi cha malipo si sahihi.");
+  }
+
+  const newPaid = Number(debt.paid) + payment;
+  const newBalance = Number(debt.amount) - newPaid;
+
+  try{
+    await updateDoc(doc(db, "debts", id), {
+      paid: newPaid,
+      balance: newBalance,
+      status: newBalance === 0 ? "LIMELIPWA" : "HALIJALIPWA",
+      updatedAt: serverTimestamp()
+    });
+
+    await loadData();
+    alert("Malipo ya deni yamehifadhiwa.");
+  }catch(e){
+    alert("Imeshindikana: " + e.message);
+  }
+}
 async function addEvent(){
   const event = $("securityEvent").value.trim();
   if(!event) return alert("Andika tukio kwanza.");
@@ -680,6 +788,20 @@ function render(){
     <p>Bidhaa tofauti: <b>${products.length}</b></p>
     <p>Idadi ya mauzo: <b>${sales.length}</b></p>
     <p>Wafanyakazi: <b>${role==="OWNER"?staff.length:"OWNER pekee anaweza kuona"}</b></p>
+  
+  $("debtList").innerHTML = debts.slice().reverse().map(d => `
+    <div class="card">
+      <b>${safe(d.name)}</b><br>
+      Simu: ${safe(d.phone || "-")}<br>
+      Deni: ${money(d.amount)}<br>
+      Amelipa: ${money(d.paid)}<br>
+      <b>Salio: ${money(d.balance)}</b><br>
+      Hali: ${safe(d.status)}
+      ${Number(d.balance) > 0 ? `
+        <p><button data-pay-debt="${safe(d.id)}">Pokea malipo</button></p>
+      ` : `<p class="green">Deni limelipwa</p>`}
+    </div>
+  `).join("") || "Hakuna wateja wenye madeni.";
   `;
 }
 
@@ -692,6 +814,12 @@ $("printBtn").addEventListener("click", printReceipt);
 $("expenseBtn").addEventListener("click", addExpense);
 $("staffBtn").addEventListener("click", addStaff);
 $("eventBtn").addEventListener("click", addEvent);
+$("debtBtn").addEventListener("click", addDebt);
+$("debtList").addEventListener("click", e => {
+  const button = e.target.closest("[data-pay-debt]");
+  if(button) payDebt(button.dataset.payDebt);
+});
+  
 $("productSearch").addEventListener("input", render);
 
 $("stockList").addEventListener("click", e => {
