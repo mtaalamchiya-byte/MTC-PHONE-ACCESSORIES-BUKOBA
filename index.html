@@ -136,7 +136,6 @@ Akaunti: <span id="account"></span>
 <input id="staffEmail" type="email" placeholder="Gmail ya mfanyakazi">
 <input id="staffPassword" type="password" placeholder="Password (angalau herufi 6)">
 <button id="staffBtn">TENGENEZA AKAUNTI</button>
-<button id="staffBtn">ONGEZA MFANYAKAZI</button>
 <div id="staffList"></div>
 <p class="small">Akaunti za kuingia hutengenezwa kupitia Firebase Authentication. Usishirikishe password yako ya OWNER.</p>
 </div>
@@ -464,8 +463,6 @@ alert("Imeshindwa: "+e.message);
 }
 }
 async function addStaff(){
-if(role!=="OWNER")return alert("Ruhusa ya OWNER pekee.");
-
 const name=$("staffName").value.trim();
 const phone=$("staffPhone").value.trim();
 const email=$("staffEmail").value.trim().toLowerCase();
