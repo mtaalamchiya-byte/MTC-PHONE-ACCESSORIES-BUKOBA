@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -160,32 +159,26 @@ footer{text-align:center;padding:20px;color:#8da5b7;font-size:12px}
     </div>
   </section>
 
-<section id="debts" class="page">
-  <h3>Madeni ya Wateja</h3>
+  <section id="debts" class="page">
+    <h3>Madeni ya Wateja</h3>
+    <div class="card">
+      <h3>Sajili deni jipya</h3>
+      <label>Jina la mteja</label>
+      <input id="debtName" placeholder="Jina la mteja">
+      <label>Namba ya simu</label>
+      <input id="debtPhone" placeholder="Namba ya simu">
+      <label>Kiasi cha deni (TZS)</label>
+      <input id="debtAmount" type="number" min="1" placeholder="Kiasi cha deni">
+      <label>Malipo ya awali (TZS)</label>
+      <input id="debtPaid" type="number" min="0" value="0">
+      <button id="debtBtn">Hifadhi deni</button>
+    </div>
+    <div class="card">
+      <h3>Wateja wenye madeni</h3>
+      <div id="debtList">Inapakia...</div>
+    </div>
+  </section>
 
-  <div class="card">
-    <h3>Sajili deni jipya</h3>
-
-    <label>Jina la mteja</label>
-    <input id="debtName" placeholder="Jina la mteja">
-
-    <label>Namba ya simu</label>
-    <input id="debtPhone" placeholder="Namba ya simu">
-
-    <label>Kiasi cha deni (TZS)</label>
-    <input id="debtAmount" type="number" min="1" placeholder="Kiasi cha deni">
-
-    <label>Malipo ya awali (TZS)</label>
-    <input id="debtPaid" type="number" min="0" value="0">
-
-    <button id="debtBtn">Hifadhi deni</button>
-  </div>
-
-  <div class="card">
-    <h3>Wateja wenye madeni</h3>
-    <div id="debtList">Inapakia...</div>
-  </div>
-</section>
   <section id="staff" class="page">
     <h3>Usimamizi wa wafanyakazi</h3>
     <div id="staffOwnerArea" class="card">
@@ -240,7 +233,6 @@ import {
   runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-/* FIREBASE CONFIGURATION */
 const firebaseConfig = {
   apiKey: "AIzaSyBxVZHcpk6ADFIx54cNPPWMfNzDCJaU0WM",
   authDomain: "mtc-phone-accessories.firebaseapp.com",
@@ -253,11 +245,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-/* Akaunti tofauti ya kutengeneza wafanyakazi bila kumtoa OWNER */
 const staffApp = initializeApp(firebaseConfig, "MTCStaffCreator");
 const staffAuth = getAuth(staffApp);
-
 const OWNER_UID = "p172NfdMIoarpTCU53nYyk6HkLq1";
 
 const $ = id => document.getElementById(id);
@@ -270,53 +259,35 @@ const refs = {
   debts: collection(db, "debts")
 };
 
-let user = null;
-let role = "";
-let products = [];
-let sales = [];
-let expenses = [];
-let staff = [];
-let events = [];
-let debts = [];
-let lastReceipt = null;
-let busy = false;
+let user = null, role = "";
+let products = [], sales = [], expenses = [], staff = [], events = [], debts = [];
+let lastReceipt = null, busy = false;
 
 function dateNow(){
-  return new Date().toLocaleString("en-GB", {
-    timeZone: "Africa/Dar_es_Salaam"
-  });
+  return new Date().toLocaleString("en-GB", {timeZone:"Africa/Dar_es_Salaam"});
 }
-
 function money(value){
   return "TZS " + Number(value || 0).toLocaleString("en-US");
 }
-
 function safe(value){
   return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
   }[c]));
 }
-
 function show(page){
   document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
   document.querySelectorAll("[data-page]").forEach(b => b.classList.remove("active"));
   $(page).classList.add("active");
-  document.querySelector(`[data-page="${page}"]`).classList.add("active");
+  const tab = document.querySelector(`[data-page="${page}"]`);
+  if(tab) tab.classList.add("active");
 }
-
-function message(text){
-  $("loginMessage").textContent = text;
-}
+function message(text){ $("loginMessage").textContent = text; }
 
 async function login(){
   if(busy) return;
   const email = $("loginEmail").value.trim();
   const password = $("loginPassword").value;
-  if(!email || !password){
-    message("Weka email na password.");
-    return;
-  }
+  if(!email || !password){ message("Weka email na password."); return; }
   busy = true;
   $("loginBtn").disabled = true;
   message("Inaingia...");
@@ -330,15 +301,11 @@ async function login(){
     $("loginBtn").disabled = false;
   }
 }
-
-async function logout(){
-  await signOut(auth);
-}
+async function logout(){ await signOut(auth); }
 
 async function startApp(currentUser){
   user = currentUser;
   role = user.uid === OWNER_UID ? "OWNER" : "STAFF";
-
   if(role !== "OWNER"){
     try{
       const staffSnap = await getDoc(doc(db, "staff", user.uid));
@@ -353,40 +320,32 @@ async function startApp(currentUser){
       return;
     }
   }
-
   $("login").classList.add("hidden");
   $("system").classList.remove("hidden");
   $("logoutBtn").classList.remove("hidden");
   $("welcome").textContent = "Karibu: " + (user.email || "");
   $("userRole").textContent = "Aina ya akaunti: " + role;
-
   const owner = role === "OWNER";
   $("ownerProductForm").classList.toggle("hidden", !owner);
   $("staffOwnerArea").classList.toggle("hidden", !owner);
   $("staffTab").classList.toggle("hidden", !owner);
-
   await loadData();
 }
 
 async function loadData(){
   try{
-    const [p, s, e, v, d] = await Promise.all([
-  getDocs(refs.products),
-  getDocs(refs.sales),
-  getDocs(refs.expenses),
-  getDocs(refs.events),
-  getDocs(refs.debts)
-]);
-
-    products = p.docs.map(d => ({id:d.id, ...d.data()}));
-    sales = s.docs.map(d => ({id:d.id, ...d.data()}));
-    expenses = e.docs.map(d => ({id:d.id, ...d.data()}));
-    events = v.docs.map(d => ({id:d.id, ...d.data()}));
+    const [p,s,e,v,d] = await Promise.all([
+      getDocs(refs.products), getDocs(refs.sales), getDocs(refs.expenses),
+      getDocs(refs.events), getDocs(refs.debts)
+    ]);
+    products = p.docs.map(x => ({id:x.id, ...x.data()}));
+    sales = s.docs.map(x => ({id:x.id, ...x.data()}));
+    expenses = e.docs.map(x => ({id:x.id, ...x.data()}));
+    events = v.docs.map(x => ({id:x.id, ...x.data()}));
     debts = d.docs.map(x => ({id:x.id, ...x.data()}));
-
     if(role === "OWNER"){
       const st = await getDocs(refs.staff);
-      staff = st.docs.map(d => ({id:d.id, ...d.data()}));
+      staff = st.docs.map(x => ({id:x.id, ...x.data()}));
     }
     render();
   }catch(e){
@@ -396,79 +355,42 @@ async function loadData(){
 
 async function addProduct(){
   if(role !== "OWNER") return alert("OWNER pekee ndiye anayeongeza bidhaa.");
-  const name = $("productName").value.trim();
-  const brand = $("productBrand").value.trim();
-  const qty = Number($("productQty").value);
-  const cost = Number($("productCost").value);
+  const name = $("productName").value.trim(), brand = $("productBrand").value.trim();
+  const qty = Number($("productQty").value), cost = Number($("productCost").value);
   const price = Number($("productPrice").value);
-
-  if(!name || $("productQty").value === "" ||
-     $("productCost").value === "" || $("productPrice").value === "" ||
-     qty < 0 || cost < 0 || price < 0){
+  if(!name || $("productQty").value === "" || $("productCost").value === "" ||
+     $("productPrice").value === "" || qty < 0 || cost < 0 || price < 0){
     return alert("Jaza taarifa zote za bidhaa kwa usahihi.");
   }
-
   try{
-    await addDoc(refs.products, {
-      name, brand, qty, cost, price,
-      date: dateNow(),
-      createdAt: serverTimestamp()
-    });
-    $("productName").value = "";
-    $("productBrand").value = "";
-    $("productQty").value = "";
-    $("productCost").value = "";
-    $("productPrice").value = "";
-    await loadData();
-    alert("Bidhaa imehifadhiwa.");
-  }catch(e){
-    alert("Imeshindikana kuhifadhi bidhaa: " + e.message);
-  }
+    await addDoc(refs.products, {name,brand,qty,cost,price,date:dateNow(),createdAt:serverTimestamp()});
+    $("productName").value = ""; $("productBrand").value = ""; $("productQty").value = "";
+    $("productCost").value = ""; $("productPrice").value = "";
+    await loadData(); alert("Bidhaa imehifadhiwa.");
+  }catch(e){ alert("Imeshindikana kuhifadhi bidhaa: " + e.message); }
 }
 
 async function editProduct(id){
   if(role !== "OWNER") return;
   const p = products.find(x => x.id === id);
   if(!p) return;
-
-  const name = prompt("Jina la bidhaa:", p.name || "");
-  if(name === null) return;
-  const qtyText = prompt("Idadi ya stock:", p.qty ?? 0);
-  if(qtyText === null) return;
-  const costText = prompt("Bei ya kununua:", p.cost ?? 0);
-  if(costText === null) return;
-  const priceText = prompt("Bei ya kuuza:", p.price ?? 0);
-  if(priceText === null) return;
-
-  const qty = Number(qtyText);
-  const cost = Number(costText);
-  const price = Number(priceText);
-  if(!name.trim() || qty < 0 || cost < 0 || price < 0 ||
-     !Number.isFinite(qty + cost + price)){
+  const name = prompt("Jina la bidhaa:", p.name || ""); if(name === null) return;
+  const qtyText = prompt("Idadi ya stock:", p.qty ?? 0); if(qtyText === null) return;
+  const costText = prompt("Bei ya kununua:", p.cost ?? 0); if(costText === null) return;
+  const priceText = prompt("Bei ya kuuza:", p.price ?? 0); if(priceText === null) return;
+  const qty = Number(qtyText), cost = Number(costText), price = Number(priceText);
+  if(!name.trim() || qty < 0 || cost < 0 || price < 0 || !Number.isFinite(qty+cost+price))
     return alert("Taarifa ulizoingiza si sahihi.");
-  }
-
   try{
-    await updateDoc(doc(db, "products", id), {
-      name: name.trim(), qty, cost, price
-    });
-    await loadData();
-    alert("Bidhaa imesasishwa.");
-  }catch(e){
-    alert("Imeshindikana: " + e.message);
-  }
+    await updateDoc(doc(db,"products",id), {name:name.trim(),qty,cost,price});
+    await loadData(); alert("Bidhaa imesasishwa.");
+  }catch(e){ alert("Imeshindikana: " + e.message); }
 }
-
 async function removeProduct(id){
   if(role !== "OWNER") return;
   if(!confirm("Una uhakika unataka kufuta bidhaa hii?")) return;
-  try{
-    await deleteDoc(doc(db, "products", id));
-    await loadData();
-    alert("Bidhaa imefutwa.");
-  }catch(e){
-    alert("Imeshindikana kufuta: " + e.message);
-  }
+  try{ await deleteDoc(doc(db,"products",id)); await loadData(); alert("Bidhaa imefutwa."); }
+  catch(e){ alert("Imeshindikana kufuta: " + e.message); }
 }
 
 function receiptHTML(r){
@@ -480,305 +402,168 @@ function receiptHTML(r){
       <p>Tarehe: ${safe(r.date)}</p>
       <p>Bidhaa: ${safe(r.name)} ${safe(r.brand || "")}</p>
       <p>Idadi: ${safe(r.qty)}</p>
-      <p>Bei: ${money(r.price)}</p>
-      <hr>
+      <p>Bei: ${money(r.price)}</p><hr>
       <h3>Jumla: ${money(r.total)}</h3>
       <p>Amelipa: ${money(r.paid)}</p>
       <p>Chenji: ${money(r.change)}</p>
     </div>
-    <p style="text-align:center">Asante kwa kununua MTC!</p>
-  `;
+    <p style="text-align:center">Asante kwa kununua MTC!</p>`;
 }
 
 async function makeSale(){
   if(busy) return;
-  const productId = $("saleProduct").value;
-  const qty = Number($("saleQty").value);
-  const paid = Number($("paid").value);
-  const product = products.find(p => p.id === productId);
-
+  const productId = $("saleProduct").value, qty = Number($("saleQty").value);
+  const paid = Number($("paid").value), product = products.find(p => p.id === productId);
   if(!product) return alert("Chagua bidhaa kwanza.");
   if(!Number.isInteger(qty) || qty < 1) return alert("Weka idadi sahihi.");
   if($("paid").value === "" || paid < 0) return alert("Weka kiasi alicholipa mteja.");
-
   const total = qty * Number(product.price);
   if(paid < total) return alert("Malipo hayatoshi.");
-
-  busy = true;
-  $("sellBtn").disabled = true;
-
+  busy = true; $("sellBtn").disabled = true;
   try{
-    const productRef = doc(db, "products", productId);
-    const saleRef = doc(refs.sales);
+    const productRef = doc(db,"products",productId), saleRef = doc(refs.sales);
     const number = Date.now();
-
     await runTransaction(db, async tx => {
       const snap = await tx.get(productRef);
       if(!snap.exists()) throw new Error("Bidhaa haipo.");
       const current = snap.data();
       if(Number(current.qty) < qty) throw new Error("Stock haitoshi. Stock iliyopo: " + current.qty);
-
-      tx.update(productRef, {qty:Number(current.qty) - qty});
-      tx.set(saleRef, {
-        name:current.name,
-        brand:current.brand || "",
-        qty,
-        price:Number(current.price),
-        cost:Number(current.cost || 0),
-        total,
-        paid,
-        change:paid-total,
-        profit:qty*(Number(current.price)-Number(current.cost || 0)),
-        receipt:String(number),
-        date:dateNow(),
-        staff:user.email,
-        createdAt:serverTimestamp()
+      tx.update(productRef,{qty:Number(current.qty)-qty});
+      tx.set(saleRef,{
+        name:current.name,brand:current.brand||"",qty,price:Number(current.price),
+        cost:Number(current.cost||0),total,paid,change:paid-total,
+        profit:qty*(Number(current.price)-Number(current.cost||0)),
+        receipt:String(number),date:dateNow(),staff:user.email,createdAt:serverTimestamp()
       });
     });
-
-    lastReceipt = {
-      number, name:product.name, brand:product.brand,
-      qty, price:product.price, total, paid,
-      change:paid-total, date:dateNow()
-    };
+    lastReceipt = {number,name:product.name,brand:product.brand,qty,price:product.price,total,paid,change:paid-total,date:dateNow()};
     $("receipt").innerHTML = receiptHTML(lastReceipt);
-    $("receipt").classList.remove("hidden");
-    $("saleQty").value = "1";
-    $("paid").value = "";
-    await loadData();
-    alert("Mauzo yamehifadhiwa.");
-  }catch(e){
-    alert("Tatizo la mauzo: " + e.message);
-  }finally{
-    busy = false;
-    $("sellBtn").disabled = false;
-  }
+    $("receipt").classList.remove("hidden"); $("saleQty").value = "1"; $("paid").value = "";
+    await loadData(); alert("Mauzo yamehifadhiwa.");
+  }catch(e){ alert("Tatizo la mauzo: " + e.message); }
+  finally{ busy = false; $("sellBtn").disabled = false; }
 }
 
 function printReceipt(){
   if(!lastReceipt) return alert("Hakuna risiti ya kuchapisha.");
-  const w = window.open("", "_blank");
+  const w = window.open("","_blank");
   if(!w) return alert("Ruhusu pop-ups kwenye browser yako.");
-  w.document.write(`
-    <!DOCTYPE html><html><head><title>MTC Receipt</title>
+  w.document.write(`<!DOCTYPE html><html><head><title>MTC Receipt</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>body{font-family:Arial;padding:15px;color:#111;max-width:360px;margin:auto}
-    h3{text-align:center}.receiptline{border-top:1px dashed #555;padding-top:8px}
-    </style></head><body>${receiptHTML(lastReceipt)}
-    <script>window.onload=()=>window.print();<\/script>
-    </body></html>
-  `);
+    h3{text-align:center}.receiptline{border-top:1px dashed #555;padding-top:8px}</style>
+    </head><body>${receiptHTML(lastReceipt)}
+    <script>window.onload=()=>window.print();<\/script></body></html>`);
   w.document.close();
 }
 
 async function addExpense(){
-  const name = $("expenseName").value.trim();
-  const amount = Number($("expenseAmount").value);
-  if(!name || $("expenseAmount").value === "" || amount <= 0){
+  const name = $("expenseName").value.trim(), amount = Number($("expenseAmount").value);
+  if(!name || $("expenseAmount").value === "" || amount <= 0)
     return alert("Jaza maelezo na kiasi cha matumizi.");
-  }
   try{
-    await addDoc(refs.expenses, {
-      name, amount, date:dateNow(),
-      staff:user.email, createdAt:serverTimestamp()
-    });
-    $("expenseName").value = "";
-    $("expenseAmount").value = "";
-    await loadData();
-    alert("Matumizi yamehifadhiwa.");
-  }catch(e){
-    alert("Imeshindikana kuhifadhi matumizi: " + e.message);
-  }
+    await addDoc(refs.expenses,{name,amount,date:dateNow(),staff:user.email,createdAt:serverTimestamp()});
+    $("expenseName").value = ""; $("expenseAmount").value = "";
+    await loadData(); alert("Matumizi yamehifadhiwa.");
+  }catch(e){ alert("Imeshindikana kuhifadhi matumizi: " + e.message); }
 }
-  
+
 async function addDebt(){
-  const name = $("debtName").value.trim();
-  const phone = $("debtPhone").value.trim();
-  const amount = Number($("debtAmount").value);
-  const paid = Number($("debtPaid").value || 0);
-
-  if(!name || $("debtAmount").value === "" ||
-     amount <= 0 || paid < 0 || paid > amount){
+  const name = $("debtName").value.trim(), phone = $("debtPhone").value.trim();
+  const amount = Number($("debtAmount").value), paid = Number($("debtPaid").value || 0);
+  if(!name || $("debtAmount").value === "" || amount <= 0 || paid < 0 || paid > amount)
     return alert("Jaza jina na kiasi sahihi cha deni.");
-  }
-
   try{
-    await addDoc(refs.debts, {
-      name,
-      phone,
-      amount,
-      paid,
-      balance: amount - paid,
-      status: amount - paid === 0 ? "LIMELIPWA" : "HALIJALIPWA",
-      date: dateNow(),
-      staff: user.email,
-      createdAt: serverTimestamp()
+    await addDoc(refs.debts,{
+      name,phone,amount,paid,balance:amount-paid,
+      status:amount-paid===0?"LIMELIPWA":"HALIJALIPWA",
+      date:dateNow(),staff:user.email,createdAt:serverTimestamp()
     });
-
-    $("debtName").value = "";
-    $("debtPhone").value = "";
-    $("debtAmount").value = "";
-    $("debtPaid").value = "0";
-
-    await loadData();
-    alert("Deni limehifadhiwa.");
-  }catch(e){
-    alert("Imeshindikana kuhifadhi deni: " + e.message);
-  }
+    $("debtName").value = ""; $("debtPhone").value = "";
+    $("debtAmount").value = ""; $("debtPaid").value = "0";
+    await loadData(); alert("Deni limehifadhiwa.");
+  }catch(e){ alert("Imeshindikana kuhifadhi deni: " + e.message); }
 }
-
 
 async function addStaff(){
   if(role !== "OWNER") return alert("OWNER pekee ndiye anayeruhusiwa.");
-  const name = $("staffName").value.trim();
-  const phone = $("staffPhone").value.trim();
-  const email = $("staffEmail").value.trim().toLowerCase();
-  const password = $("staffPassword").value;
-
-  if(!name || !email || password.length < 6){
+  const name = $("staffName").value.trim(), phone = $("staffPhone").value.trim();
+  const email = $("staffEmail").value.trim().toLowerCase(), password = $("staffPassword").value;
+  if(!name || !email || password.length < 6)
     return alert("Jaza jina, email na password yenye angalau herufi 6.");
-  }
-
   try{
-    const credential = await createUserWithEmailAndPassword(staffAuth, email, password);
+    const credential = await createUserWithEmailAndPassword(staffAuth,email,password);
     const staffUser = credential.user;
-
-    await setDoc(doc(db, "staff", staffUser.uid), {
-      uid:staffUser.uid,
-      name, phone, email,
-      role:"STAFF",
-      date:dateNow(),
-      createdAt:serverTimestamp()
+    await setDoc(doc(db,"staff",staffUser.uid),{
+      uid:staffUser.uid,name,phone,email,role:"STAFF",date:dateNow(),createdAt:serverTimestamp()
     });
-
     await signOut(staffAuth);
-    $("staffName").value = "";
-    $("staffPhone").value = "";
-    $("staffEmail").value = "";
-    $("staffPassword").value = "";
-    await loadData();
-    alert("Akaunti ya mfanyakazi imetengenezwa.");
-  }catch(e){
-    alert("Imeshindikana kutengeneza akaunti: " + e.message);
-  }
+    $("staffName").value = ""; $("staffPhone").value = ""; $("staffEmail").value = ""; $("staffPassword").value = "";
+    await loadData(); alert("Akaunti ya mfanyakazi imetengenezwa.");
+  }catch(e){ alert("Imeshindikana kutengeneza akaunti: " + e.message); }
 }
 
 async function payDebt(id){
   const debt = debts.find(d => d.id === id);
   if(!debt) return alert("Deni halijapatikana.");
-
-  if(Number(debt.balance) <= 0){
-    return alert("Deni hili tayari limelipwa.");
-  }
-
-  const amountText = prompt(
-    "Salio ni " + money(debt.balance) +
-    ". Weka kiasi alicholipa sasa:"
-  );
-
+  if(Number(debt.balance) <= 0) return alert("Deni hili tayari limelipwa.");
+  const amountText = prompt("Salio ni " + money(debt.balance) + ". Weka kiasi alicholipa sasa:");
   if(amountText === null) return;
-
   const payment = Number(amountText);
-
-  if(!Number.isFinite(payment) ||
-     payment <= 0 ||
-     payment > Number(debt.balance)){
+  if(!Number.isFinite(payment) || payment <= 0 || payment > Number(debt.balance))
     return alert("Kiasi cha malipo si sahihi.");
-  }
-
-  const newPaid = Number(debt.paid) + payment;
-  const newBalance = Number(debt.amount) - newPaid;
-
+  const newPaid = Number(debt.paid) + payment, newBalance = Number(debt.amount) - newPaid;
   try{
-    await updateDoc(doc(db, "debts", id), {
-      paid: newPaid,
-      balance: newBalance,
-      status: newBalance === 0 ? "LIMELIPWA" : "HALIJALIPWA",
-      updatedAt: serverTimestamp()
+    await updateDoc(doc(db,"debts",id),{
+      paid:newPaid,balance:newBalance,status:newBalance===0?"LIMELIPWA":"HALIJALIPWA",
+      updatedAt:serverTimestamp()
     });
-
-    await loadData();
-    alert("Malipo ya deni yamehifadhiwa.");
-  }catch(e){
-    alert("Imeshindikana: " + e.message);
-  }
+    await loadData(); alert("Malipo ya deni yamehifadhiwa.");
+  }catch(e){ alert("Imeshindikana: " + e.message); }
 }
+
 async function addEvent(){
   const event = $("securityEvent").value.trim();
   if(!event) return alert("Andika tukio kwanza.");
   try{
-    await addDoc(refs.events, {
-      event, date:dateNow(), staff:user.email,
-      createdAt:serverTimestamp()
-    });
-    $("securityEvent").value = "";
-    await loadData();
-    alert("Taarifa imehifadhiwa.");
-  }catch(e){
-    alert("Imeshindikana kuhifadhi taarifa: " + e.message);
-  }
+    await addDoc(refs.events,{event,date:dateNow(),staff:user.email,createdAt:serverTimestamp()});
+    $("securityEvent").value = ""; await loadData(); alert("Taarifa imehifadhiwa.");
+  }catch(e){ alert("Imeshindikana kuhifadhi taarifa: " + e.message); }
 }
 
 function render(){
-  const total = sales.reduce((a,x) => a + Number(x.total || 0), 0);
-  const profit = sales.reduce((a,x) => a + Number(x.profit || 0), 0);
-  const expenseTotal = expenses.reduce((a,x) => a + Number(x.amount || 0), 0);
-  const stockCount = products.reduce((a,x) => a + Number(x.qty || 0), 0);
-  const low = products.filter(p => Number(p.qty) <= 5);
-
+  const total = sales.reduce((a,x)=>a+Number(x.total||0),0);
+  const profit = sales.reduce((a,x)=>a+Number(x.profit||0),0);
+  const expenseTotal = expenses.reduce((a,x)=>a+Number(x.amount||0),0);
+  const stockCount = products.reduce((a,x)=>a+Number(x.qty||0),0);
+  const low = products.filter(p=>Number(p.qty)<=5);
   $("totalSales").textContent = money(total);
   $("totalStock").textContent = stockCount;
   $("totalExpenses").textContent = money(expenseTotal);
   $("lowStock").textContent = low.length;
   $("totalProfit").textContent = money(profit-expenseTotal);
-
-  $("lowStockList").innerHTML = low.map(p =>
-    `<p>${safe(p.name)} (${safe(p.brand || "")}) - zilizobaki: ${safe(p.qty)}</p>`
-  ).join("") || "Hakuna bidhaa zenye stock ndogo.";
+  $("lowStockList").innerHTML = low.map(p=>`<p>${safe(p.name)} (${safe(p.brand||"")}) - zilizobaki: ${safe(p.qty)}</p>`).join("") || "Hakuna bidhaa zenye stock ndogo.";
 
   const search = $("productSearch").value.trim().toLowerCase();
-  const filtered = products.filter(p =>
-    (String(p.name || "") + " " + String(p.brand || "")).toLowerCase().includes(search)
-  );
+  const filtered = products.filter(p=>(String(p.name||"")+" "+String(p.brand||"")).toLowerCase().includes(search));
+  $("stockList").innerHTML = `<table>
+    <tr><th>Bidhaa</th><th>Stock</th><th>Bei ya kuuza</th>${role==="OWNER"?"<th>Vitendo</th>":""}</tr>
+    ${filtered.map(p=>`<tr>
+      <td>${safe(p.name)}<br><small>${safe(p.brand||"")}</small></td>
+      <td>${safe(p.qty)}</td><td>${money(p.price)}</td>
+      ${role==="OWNER"?`<td><div class="actions">
+        <button class="secondary" data-edit="${safe(p.id)}">Badili</button>
+        <button class="danger" data-delete="${safe(p.id)}">Futa</button>
+      </div></td>`:""}
+    </tr>`).join("")}</table>`;
 
-  $("stockList").innerHTML = `
-    <table>
-      <tr><th>Bidhaa</th><th>Stock</th><th>Bei ya kuuza</th>${role==="OWNER"?"<th>Vitendo</th>":""}</tr>
-      ${filtered.map(p => `
-        <tr>
-          <td>${safe(p.name)}<br><small>${safe(p.brand || "")}</small></td>
-          <td>${safe(p.qty)}</td>
-          <td>${money(p.price)}</td>
-          ${role==="OWNER"?`<td><div class="actions">
-            <button class="secondary" data-edit="${safe(p.id)}">Badili</button>
-            <button class="danger" data-delete="${safe(p.id)}">Futa</button>
-          </div></td>`:""}
-        </tr>`).join("")}
-    </table>
-  `;
-
-  $("saleProduct").innerHTML = products
-    .filter(p => Number(p.qty) > 0)
-    .map(p => `<option value="${safe(p.id)}">${safe(p.name)} ${safe(p.brand || "")} - Stock ${safe(p.qty)} - ${money(p.price)}</option>`)
-    .join("");
-
-  $("salesList").innerHTML = sales.slice().reverse().map(s =>
-    `<p><b>MTC-${safe(s.receipt || "-")}</b> | ${safe(s.name)} × ${safe(s.qty)}<br>
-    Jumla: ${money(s.total)} | ${safe(s.date)}<br>
-    <small>${safe(s.staff || "")}</small></p><hr>`
-  ).join("") || "Hakuna mauzo bado.";
-
-  $("expenseList").innerHTML = expenses.slice().reverse().map(e =>
-    `<p>${safe(e.name)}: <b>${money(e.amount)}</b><br><small>${safe(e.date)} - ${safe(e.staff || "")}</small></p><hr>`
-  ).join("") || "Hakuna matumizi bado.";
-
-  $("staffList").innerHTML = staff.map(s =>
-    `<p><b>${safe(s.name)}</b><br>${safe(s.phone || "")}<br>${safe(s.email || "")}</p><hr>`
-  ).join("") || "Hakuna mfanyakazi aliyesajiliwa.";
-
-  $("eventList").innerHTML = events.slice().reverse().map(e =>
-    `<p>${safe(e.date)}: ${safe(e.event)}<br><small>${safe(e.staff || "")}</small></p><hr>`
-  ).join("") || "Hakuna matukio bado.";
+  $("saleProduct").innerHTML = products.filter(p=>Number(p.qty)>0)
+    .map(p=>`<option value="${safe(p.id)}">${safe(p.name)} ${safe(p.brand||"")} - Stock ${safe(p.qty)} - ${money(p.price)}</option>`).join("");
+  $("salesList").innerHTML = sales.slice().reverse().map(s=>`<p><b>MTC-${safe(s.receipt||"-")}</b> | ${safe(s.name)} × ${safe(s.qty)}<br>
+    Jumla: ${money(s.total)} | ${safe(s.date)}<br><small>${safe(s.staff||"")}</small></p><hr>`).join("") || "Hakuna mauzo bado.";
+  $("expenseList").innerHTML = expenses.slice().reverse().map(e=>`<p>${safe(e.name)}: <b>${money(e.amount)}</b><br><small>${safe(e.date)} - ${safe(e.staff||"")}</small></p><hr>`).join("") || "Hakuna matumizi bado.";
+  $("staffList").innerHTML = staff.map(s=>`<p><b>${safe(s.name)}</b><br>${safe(s.phone||"")}<br>${safe(s.email||"")}</p><hr>`).join("") || "Hakuna mfanyakazi aliyesajiliwa.";
+  $("eventList").innerHTML = events.slice().reverse().map(e=>`<p>${safe(e.date)}: ${safe(e.event)}<br><small>${safe(e.staff||"")}</small></p><hr>`).join("") || "Hakuna matukio bado.";
 
   $("reportData").innerHTML = `
     <p>Mauzo yote: <b>${money(total)}</b></p>
@@ -788,57 +573,48 @@ function render(){
     <p>Bidhaa tofauti: <b>${products.length}</b></p>
     <p>Idadi ya mauzo: <b>${sales.length}</b></p>
     <p>Wafanyakazi: <b>${role==="OWNER"?staff.length:"OWNER pekee anaweza kuona"}</b></p>
-  
-  $("debtList").innerHTML = debts.slice().reverse().map(d => `
+  `;
+
+  $("debtList").innerHTML = debts.slice().reverse().map(d=>`
     <div class="card">
       <b>${safe(d.name)}</b><br>
-      Simu: ${safe(d.phone || "-")}<br>
+      Simu: ${safe(d.phone||"-")}<br>
       Deni: ${money(d.amount)}<br>
       Amelipa: ${money(d.paid)}<br>
       <b>Salio: ${money(d.balance)}</b><br>
       Hali: ${safe(d.status)}
-      ${Number(d.balance) > 0 ? `
-        <p><button data-pay-debt="${safe(d.id)}">Pokea malipo</button></p>
-      ` : `<p class="green">Deni limelipwa</p>`}
-    </div>
-  `).join("") || "Hakuna wateja wenye madeni.";
-  `;
+      ${Number(d.balance)>0?`<p><button data-pay-debt="${safe(d.id)}">Pokea malipo</button></p>`:`<p class="green">Deni limelipwa</p>`}
+    </div>`).join("") || "Hakuna wateja wenye madeni.";
 }
 
-/* BUTTONS NA MATUKIO */
-$("loginBtn").addEventListener("click", login);
-$("logoutBtn").addEventListener("click", logout);
-$("addProductBtn").addEventListener("click", addProduct);
-$("sellBtn").addEventListener("click", makeSale);
-$("printBtn").addEventListener("click", printReceipt);
-$("expenseBtn").addEventListener("click", addExpense);
-$("staffBtn").addEventListener("click", addStaff);
-$("eventBtn").addEventListener("click", addEvent);
-$("debtBtn").addEventListener("click", addDebt);
-$("debtList").addEventListener("click", e => {
-  const button = e.target.closest("[data-pay-debt]");
+$("loginBtn").addEventListener("click",login);
+$("logoutBtn").addEventListener("click",logout);
+$("addProductBtn").addEventListener("click",addProduct);
+$("sellBtn").addEventListener("click",makeSale);
+$("printBtn").addEventListener("click",printReceipt);
+$("expenseBtn").addEventListener("click",addExpense);
+$("staffBtn").addEventListener("click",addStaff);
+$("eventBtn").addEventListener("click",addEvent);
+$("debtBtn").addEventListener("click",addDebt);
+$("debtList").addEventListener("click",e=>{
+  const button=e.target.closest("[data-pay-debt]");
   if(button) payDebt(button.dataset.payDebt);
 });
-  
-$("productSearch").addEventListener("input", render);
-
-$("stockList").addEventListener("click", e => {
-  const edit = e.target.closest("[data-edit]");
-  const del = e.target.closest("[data-delete]");
+$("productSearch").addEventListener("input",render);
+$("stockList").addEventListener("click",e=>{
+  const edit=e.target.closest("[data-edit]"), del=e.target.closest("[data-delete]");
   if(edit) editProduct(edit.dataset.edit);
   if(del) removeProduct(del.dataset.delete);
 });
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => show(button.dataset.page));
+document.querySelectorAll("[data-page]").forEach(button=>{
+  button.addEventListener("click",()=>show(button.dataset.page));
 });
 
-onAuthStateChanged(auth, async currentUser => {
+onAuthStateChanged(auth,async currentUser=>{
   if(currentUser){
     await startApp(currentUser);
   }else{
-    user = null;
-    role = "";
+    user=null; role="";
     $("system").classList.add("hidden");
     $("login").classList.remove("hidden");
     $("logoutBtn").classList.add("hidden");
